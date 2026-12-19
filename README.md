@@ -243,3 +243,11 @@ truncation fallback), low-level UDP/TCP networking with asyncio, a real caching
 and filtering resolver, encrypted upstreams (DoH), a practical security tool, and
 the offensive side of DNS (tunneling exfiltration and cache poisoning) paired
 with the detection and hardening that stop them.
+
+## Dashboard security defaults
+
+Defaults live in `ui/security.py` and are covered by `tests/test_ui_security.py`:
+
+- **Origins**: Socket.IO accepts same-origin connections only. Add explicit origins with `DASHBOARD_ORIGINS=http://host:port,...`; `*` is refused.
+- **Secret key**: read from `SECRET_KEY`. If unset, a random per-process key is generated, never a fixed default.
+- **Bind**: the dashboard listens on loopback (`DASH_HOST` / `DASH_PORT` pick the bind). A non-loopback host is refused unless `DASHBOARD_ALLOW_REMOTE=1` is set, and Werkzeug's dev server is only enabled on loopback, so remote exposure needs a production WSGI server.

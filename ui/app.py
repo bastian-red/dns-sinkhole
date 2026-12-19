@@ -27,10 +27,11 @@ from flask_socketio import SocketIO
 
 from core.config import SinkholeConfig
 from dns_sinkhole import Sinkhole
+from ui.security import allowed_origins, resolve_secret_key, run_kwargs
 
 app = Flask(__name__)
-app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-sinkhole")
-socketio = SocketIO(app, async_mode="threading", cors_allowed_origins="*")
+app.config["SECRET_KEY"] = resolve_secret_key()
+socketio = SocketIO(app, async_mode="threading", cors_allowed_origins=allowed_origins())
 
 # Thread-safe bridge from the asyncio sinkhole thread to the Socket.IO emitter.
 _bridge: "queue.Queue[tuple[str, dict]]" = queue.Queue(maxsize=10000)
@@ -119,13 +120,14 @@ def on_connect():
 
 
 def main() -> None:
-    _runner.start()
-    socketio.start_background_task(_emitter)
     host = os.environ.get("DASH_HOST", "127.0.0.1")
     port = int(os.environ.get("DASH_PORT", "5000"))
+    extra = run_kwargs(host)  # validate the bind before starting the sinkhole
+    _runner.start()
+    socketio.start_background_task(_emitter)
     print(f"Dashboard on http://{host}:{port}  (sinkhole on "
           f"{_runner.config.host}:{_runner.config.port})")
-    socketio.run(app, host=host, port=port, allow_unsafe_werkzeug=True)
+    socketio.run(app, host=host, port=port, **extra)
 
 
 if __name__ == "__main__":
