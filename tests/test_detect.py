@@ -40,8 +40,13 @@ def test_encoded_label_is_flagged():
 
 def test_benign_hostnames_not_flagged():
     det = ExfilDetector(DetectConfig(), clock=Clock())
-    for name in ["www.google.com", "api.github.com", "cdn.example.org",
-                 "mail.protonmail.com", "d1a2b3c4.cloudfront.net"]:
+    for name in [
+        "www.google.com",
+        "api.github.com",
+        "cdn.example.org",
+        "mail.protonmail.com",
+        "d1a2b3c4.cloudfront.net",
+    ]:
         assert not det.classify(name, "A").suspicious, name
 
 
@@ -56,8 +61,9 @@ def test_subdomain_fanout_flagged():
 
 
 def test_payload_flood_flagged():
-    cfg = DetectConfig(max_label_length=63, entropy_threshold=9.0,
-                       unique_subdomains=10_000, query_rate=5)
+    cfg = DetectConfig(
+        max_label_length=63, entropy_threshold=9.0, unique_subdomains=10_000, query_rate=5
+    )
     det = ExfilDetector(cfg, clock=Clock())
     flagged = False
     for _ in range(cfg.query_rate + 2):

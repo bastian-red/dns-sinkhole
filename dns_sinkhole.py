@@ -24,16 +24,37 @@ def add_run_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--host", default="127.0.0.1", help="bind address (default 127.0.0.1)")
     parser.add_argument("--port", type=int, default=5353, help="bind port (default 5353)")
     parser.add_argument("--no-tcp", action="store_true", help="disable the TCP listener")
-    parser.add_argument("--upstream", action="append", metavar="HOST[:PORT]",
-                        help="upstream resolver (repeatable); default 1.1.1.1 and 8.8.8.8")
-    parser.add_argument("--doh", nargs="?", const=DEFAULT_DOH_URL, metavar="URL",
-                        help="use DNS-over-HTTPS upstream (default Cloudflare)")
-    parser.add_argument("--block-mode", choices=("null", "nxdomain"), default="null",
-                        help="how to answer blocked names (default null -> 0.0.0.0/::)")
-    parser.add_argument("--blocklist", action="append", metavar="PATH",
-                        help="blocklist file (repeatable); default blocklists/starter.txt")
-    parser.add_argument("--allow", action="append", metavar="DOMAIN",
-                        help="allowlist entry that overrides the blocklist (repeatable)")
+    parser.add_argument(
+        "--upstream",
+        action="append",
+        metavar="HOST[:PORT]",
+        help="upstream resolver (repeatable); default 1.1.1.1 and 8.8.8.8",
+    )
+    parser.add_argument(
+        "--doh",
+        nargs="?",
+        const=DEFAULT_DOH_URL,
+        metavar="URL",
+        help="use DNS-over-HTTPS upstream (default Cloudflare)",
+    )
+    parser.add_argument(
+        "--block-mode",
+        choices=("null", "nxdomain"),
+        default="null",
+        help="how to answer blocked names (default null -> 0.0.0.0/::)",
+    )
+    parser.add_argument(
+        "--blocklist",
+        action="append",
+        metavar="PATH",
+        help="blocklist file (repeatable); default blocklists/starter.txt",
+    )
+    parser.add_argument(
+        "--allow",
+        action="append",
+        metavar="DOMAIN",
+        help="allowlist entry that overrides the blocklist (repeatable)",
+    )
     parser.add_argument("--no-cache", action="store_true", help="disable the answer cache")
 
 
@@ -83,8 +104,10 @@ def main(argv=None) -> int:
     config = build_config(args)
     sinkhole = Sinkhole(config)
     proto = "DoH" if config.use_doh else ",".join(config.upstreams)
-    print(f"DNS sinkhole on {config.host}:{config.port} "
-          f"(blocklist={len(sinkhole.blocklist)} domains, upstream={proto})")
+    print(
+        f"DNS sinkhole on {config.host}:{config.port} "
+        f"(blocklist={len(sinkhole.blocklist)} domains, upstream={proto})"
+    )
     try:
         asyncio.run(sinkhole.serve_forever())
     except KeyboardInterrupt:

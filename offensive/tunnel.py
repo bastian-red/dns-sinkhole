@@ -29,7 +29,7 @@ def encode_payload(data: bytes, domain: str, label_len: int = DEFAULT_LABEL_LEN)
     if not 1 <= label_len <= 63:
         raise ValueError("label_len must be between 1 and 63")
     b32 = base64.b32encode(data).decode("ascii").rstrip("=").lower()
-    chunks = [b32[i:i + label_len] for i in range(0, len(b32), label_len)] or [""]
+    chunks = [b32[i : i + label_len] for i in range(0, len(b32), label_len)] or [""]
     return [f"{seq:x}.{chunk}.{domain}" for seq, chunk in enumerate(chunks)]
 
 
@@ -76,7 +76,7 @@ def send(
     """
     require_lab_target(host, override=allow_public)
     names = encode_payload(data, domain, label_len)
-    qt = getattr(QTYPE, qtype)
+    getattr(QTYPE, qtype)  # fail fast on an unknown record type, before any packet is sent
     answered = 0
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
         sock.settimeout(timeout)

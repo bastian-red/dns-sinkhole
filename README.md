@@ -1,5 +1,7 @@
 # DNS Sinkhole (Pi-hole style) + Offensive DNS Lab
 
+[![CI](https://github.com/bastian-red/project007--dns-sinkhole/actions/workflows/ci.yml/badge.svg)](https://github.com/bastian-red/project007--dns-sinkhole/actions/workflows/ci.yml)
+
 A DNS resolver that blocks ad, tracker, and malware domains from public
 blocklists, caches answers, forwards upstream over plain DNS or DNS-over-HTTPS,
 logs every query to SQLite, and streams live stats to a web dashboard. It ships

@@ -68,7 +68,7 @@ def test_lru_eviction():
     cache = DNSCache(maxsize=2)
     cache.put(("a", "A"), b"a", 300)
     cache.put(("b", "A"), b"b", 300)
-    cache.get(("a", "A"))          # a is now most-recently-used
+    cache.get(("a", "A"))  # a is now most-recently-used
     cache.put(("c", "A"), b"c", 300)  # evicts b (least recent)
     assert cache.get(("b", "A")) is None
     assert cache.get(("a", "A")) is not None

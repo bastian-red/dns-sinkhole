@@ -20,7 +20,7 @@ class _UDPProtocol(asyncio.DatagramProtocol):
         self._loop = loop
         self.transport: asyncio.DatagramTransport | None = None
 
-    def connection_made(self, transport) -> None:  # type: ignore[override]
+    def connection_made(self, transport) -> None:
         self.transport = transport
 
     def datagram_received(self, data: bytes, addr) -> None:
@@ -54,11 +54,9 @@ class DNSListener:
             local_addr=(self.host, self.port),
         )
         if self.tcp:
-            self._tcp_server = await asyncio.start_server(
-                self._handle_tcp, self.host, self.port)
+            self._tcp_server = await asyncio.start_server(self._handle_tcp, self.host, self.port)
 
-    async def _handle_tcp(self, reader: asyncio.StreamReader,
-                          writer: asyncio.StreamWriter) -> None:
+    async def _handle_tcp(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         loop = asyncio.get_running_loop()
         peer = writer.get_extra_info("peername")
         client = peer[0] if peer else "?"

@@ -17,7 +17,10 @@ def test_listener_udp_roundtrip_block_and_allow():
         bl = Blocklist()
         bl.load_lines(["ads.example.com"])
         resolver = Resolver(
-            config, blocklist=bl, cache=None, store=None,
+            config,
+            blocklist=bl,
+            cache=None,
+            store=None,
             forwarder=lambda w: upstream_answer("example.com", "1.2.3.4"),
         )
         listener = DNSListener(resolver, "127.0.0.1", 0, tcp=False)

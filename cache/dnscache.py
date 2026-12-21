@@ -17,15 +17,16 @@ from dataclasses import dataclass
 @dataclass
 class _Entry:
     wire: bytes
-    stored: float   # monotonic timestamp when cached
+    stored: float  # monotonic timestamp when cached
     expires: float  # monotonic timestamp when the entry goes stale
 
 
 class DNSCache:
     """A bounded, TTL-expiring LRU keyed by (name, qtype)."""
 
-    def __init__(self, maxsize: int = 10000, min_ttl: int = 0, max_ttl: int = 86400,
-                 clock=time.monotonic) -> None:
+    def __init__(
+        self, maxsize: int = 10000, min_ttl: int = 0, max_ttl: int = 86400, clock=time.monotonic
+    ) -> None:
         self.maxsize = maxsize
         self.min_ttl = min_ttl
         self.max_ttl = max_ttl

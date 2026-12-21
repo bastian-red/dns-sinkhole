@@ -24,8 +24,9 @@ from dnslib import QTYPE, RR, A, DNSHeader, DNSRecord
 from offensive.guard import require_lab_target
 
 
-def forge_response(query_wire: bytes, spoof_ip: str, ttl: int = 3600,
-                   txid: int | None = None) -> bytes:
+def forge_response(
+    query_wire: bytes, spoof_ip: str, ttl: int = 3600, txid: int | None = None
+) -> bytes:
     """Craft a forged answer for a query, mapping its name to ``spoof_ip``.
 
     If ``txid`` is given it overrides the query's id (an off-path attacker must
@@ -38,8 +39,9 @@ def forge_response(query_wire: bytes, spoof_ip: str, ttl: int = 3600,
     return reply.pack()
 
 
-def success_probability(forged_packets: int, txid_bits: int = 16,
-                        port_random: bool = True, port_bits: int = 16) -> float:
+def success_probability(
+    forged_packets: int, txid_bits: int = 16, port_random: bool = True, port_bits: int = 16
+) -> float:
     """Probability at least one forgery matches within one race.
 
     Search space is the txid space, multiplied by the source-port space when the
@@ -72,8 +74,15 @@ def _lookup(host: str, port: int, name: str, timeout: float = 2.0) -> str | None
     return answers[0] if answers else None
 
 
-def race(resolver_host: str, resolver_port: int, target_name: str, spoof_ip: str,
-         attempts: int = 200, timeout: float = 2.0, allow_public: bool = False) -> RaceResult:
+def race(
+    resolver_host: str,
+    resolver_port: int,
+    target_name: str,
+    spoof_ip: str,
+    attempts: int = 200,
+    timeout: float = 2.0,
+    allow_public: bool = False,
+) -> RaceResult:
     """Run one poisoning race against a lab resolver and report the outcome.
 
     Sends a trigger query to force an upstream lookup, floods forged answers with

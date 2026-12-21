@@ -34,8 +34,9 @@ def score(samples, detector: ExfilDetector) -> dict:
     # deployment (a 60s sliding window) rather than an unbounded accumulation.
     for i, s in enumerate(samples):
         predicted = detector.classify(s.name, s.qtype, now=float(i)).suspicious
-        rows.append({"name": s.name, "qtype": s.qtype,
-                     "malicious": s.malicious, "predicted": predicted})
+        rows.append(
+            {"name": s.name, "qtype": s.qtype, "malicious": s.malicious, "predicted": predicted}
+        )
         if s.malicious and predicted:
             tp += 1
         elif s.malicious and not predicted:
@@ -47,8 +48,16 @@ def score(samples, detector: ExfilDetector) -> dict:
     precision = tp / (tp + fp) if (tp + fp) else 1.0
     recall = tp / (tp + fn) if (tp + fn) else 1.0
     f1 = 2 * precision * recall / (precision + recall) if (precision + recall) else 0.0
-    return {"tp": tp, "fp": fp, "tn": tn, "fn": fn,
-            "precision": precision, "recall": recall, "f1": f1, "rows": rows}
+    return {
+        "tp": tp,
+        "fp": fp,
+        "tn": tn,
+        "fn": fn,
+        "precision": precision,
+        "recall": recall,
+        "f1": f1,
+        "rows": rows,
+    }
 
 
 def main(argv=None) -> int:
@@ -73,8 +82,9 @@ def main(argv=None) -> int:
     print("Exfil detection eval")
     print("=" * 56)
     print(f"Samples        : {total}  ({malicious} malicious, {total - malicious} benign)")
-    print(f"Confusion      : TP={result['tp']} FP={result['fp']} "
-          f"TN={result['tn']} FN={result['fn']}")
+    print(
+        f"Confusion      : TP={result['tp']} FP={result['fp']} TN={result['tn']} FN={result['fn']}"
+    )
     print(f"Precision      : {result['precision']:.4f}  (threshold {args.precision})")
     print(f"Recall         : {result['recall']:.4f}  (threshold {args.recall})")
     print(f"F1             : {result['f1']:.4f}")

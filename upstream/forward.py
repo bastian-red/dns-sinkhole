@@ -11,8 +11,9 @@ from __future__ import annotations
 import socket
 import struct
 
-from core.config import parse_upstream
 from dnslib import DNSRecord
+
+from core.config import parse_upstream
 
 
 class UpstreamError(RuntimeError):

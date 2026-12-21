@@ -21,7 +21,7 @@ import socket
 
 from dnslib import QTYPE, DNSRecord
 
-from core.config import DEFAULT_BLOCKLIST, ROOT, SinkholeConfig
+from core.config import ROOT, SinkholeConfig
 from dns_sinkhole import Sinkhole, add_run_arguments, build_config
 
 
@@ -29,8 +29,10 @@ def _cmd_run(args: argparse.Namespace) -> int:
     config = build_config(args)
     sinkhole = Sinkhole(config)
     proto = "DoH" if config.use_doh else ",".join(config.upstreams)
-    print(f"DNS sinkhole on {config.host}:{config.port} "
-          f"(blocklist={len(sinkhole.blocklist)} domains, upstream={proto})")
+    print(
+        f"DNS sinkhole on {config.host}:{config.port} "
+        f"(blocklist={len(sinkhole.blocklist)} domains, upstream={proto})"
+    )
     try:
         asyncio.run(sinkhole.serve_forever())
     except KeyboardInterrupt:
@@ -61,6 +63,7 @@ def _cmd_query(args: argparse.Namespace) -> int:
 
 def _cmd_stats(args: argparse.Namespace) -> int:
     from storage.store import SinkholeStore
+
     config = SinkholeConfig()
     if not os.path.exists(config.db_path):
         print("No data yet. Run the sinkhole first (cli.py run).")
@@ -93,6 +96,7 @@ def _print_top(title: str, rows) -> None:
 
 def _cmd_blocklist_update(args: argparse.Namespace) -> int:
     from filtering.updater import DEFAULT_SOURCES, read_sources, update
+
     sources = read_sources(args.sources) if args.sources else list(DEFAULT_SOURCES)
     print(f"Fetching {len(sources)} source(s)...")
     result = update(args.dest, sources=sources)
@@ -106,39 +110,59 @@ def _cmd_blocklist_update(args: argparse.Namespace) -> int:
 def _cmd_attack_tunnel(args: argparse.Namespace) -> int:
     from offensive.guard import LabGuardError
     from offensive.tunnel import send
+
     if args.file:
         with open(args.file, "rb") as handle:
             data = handle.read()
     else:
         data = (args.data or "hello from the lab").encode()
     try:
-        result = send(data, args.domain, host=args.host, port=args.port,
-                      qtype=args.type, allow_public=args.i_understand_lab)
+        result = send(
+            data,
+            args.domain,
+            host=args.host,
+            port=args.port,
+            qtype=args.type,
+            allow_public=args.i_understand_lab,
+        )
     except LabGuardError as exc:
         print(f"blocked: {exc}")
         return 2
-    print(f"Tunneled {len(data)} bytes as {result.sent} queries to "
-          f"{args.host}:{args.port} under {result.domain} "
-          f"({result.answered} answered). Check `cli.py stats` for the alert.")
+    print(
+        f"Tunneled {len(data)} bytes as {result.sent} queries to "
+        f"{args.host}:{args.port} under {result.domain} "
+        f"({result.answered} answered). Check `cli.py stats` for the alert."
+    )
     return 0
 
 
 def _cmd_attack_spoof(args: argparse.Namespace) -> int:
     from offensive.guard import LabGuardError
     from offensive.spoof import race, success_probability
+
     prob = success_probability(args.attempts, port_random=True)
     prob_weak = success_probability(args.attempts, port_random=False)
-    print(f"Estimated success in one race with {args.attempts} forgeries: "
-          f"{prob:.2e} (randomized port) vs {prob_weak:.4f} (fixed port).")
+    print(
+        f"Estimated success in one race with {args.attempts} forgeries: "
+        f"{prob:.2e} (randomized port) vs {prob_weak:.4f} (fixed port)."
+    )
     try:
-        result = race(args.host, args.port, args.target, args.spoof_ip,
-                      attempts=args.attempts, allow_public=args.i_understand_lab)
+        result = race(
+            args.host,
+            args.port,
+            args.target,
+            args.spoof_ip,
+            attempts=args.attempts,
+            allow_public=args.i_understand_lab,
+        )
     except LabGuardError as exc:
         print(f"blocked: {exc}")
         return 2
     verdict = "POISONED" if result.poisoned else "not poisoned"
-    print(f"Race result: {verdict}. Resolver returned {result.observed_ip} for "
-          f"{result.target} after {result.forged_sent} forged packets.")
+    print(
+        f"Race result: {verdict}. Resolver returned {result.observed_ip} for "
+        f"{result.target} after {result.forged_sent} forged packets."
+    )
     return 0
 
 
@@ -164,10 +188,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_bl = sub.add_parser("blocklist", help="manage blocklists")
     bl_sub = p_bl.add_subparsers(dest="blocklist_command", required=True)
     p_update = bl_sub.add_parser("update", help="fetch and compile public blocklists")
-    p_update.add_argument("--sources", default=os.path.join(ROOT, "blocklists", "sources.txt"),
-                          help="file of source URLs (default blocklists/sources.txt)")
-    p_update.add_argument("--dest", default=os.path.join(ROOT, "blocklists", "compiled.txt"),
-                          help="output path (default blocklists/compiled.txt)")
+    p_update.add_argument(
+        "--sources",
+        default=os.path.join(ROOT, "blocklists", "sources.txt"),
+        help="file of source URLs (default blocklists/sources.txt)",
+    )
+    p_update.add_argument(
+        "--dest",
+        default=os.path.join(ROOT, "blocklists", "compiled.txt"),
+        help="output path (default blocklists/compiled.txt)",
+    )
     p_update.set_defaults(func=_cmd_blocklist_update)
 
     p_attack = sub.add_parser("attack", help="lab offensive tools (own resolver only)")
@@ -180,8 +210,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_tun.add_argument("--type", default="TXT", help="query type (default TXT)")
     p_tun.add_argument("--host", default="127.0.0.1")
     p_tun.add_argument("--port", type=int, default=5353)
-    p_tun.add_argument("--i-understand-lab", action="store_true",
-                       help="allow targeting a non-lab host (authorized tests only)")
+    p_tun.add_argument(
+        "--i-understand-lab",
+        action="store_true",
+        help="allow targeting a non-lab host (authorized tests only)",
+    )
     p_tun.set_defaults(func=_cmd_attack_tunnel)
 
     p_spoof = at_sub.add_parser("spoof", help="cache-poisoning race demo")
@@ -190,8 +223,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_spoof.add_argument("--attempts", type=int, default=200)
     p_spoof.add_argument("--host", default="127.0.0.1")
     p_spoof.add_argument("--port", type=int, default=5353)
-    p_spoof.add_argument("--i-understand-lab", action="store_true",
-                         help="allow targeting a non-lab host (authorized tests only)")
+    p_spoof.add_argument(
+        "--i-understand-lab",
+        action="store_true",
+        help="allow targeting a non-lab host (authorized tests only)",
+    )
     p_spoof.set_defaults(func=_cmd_attack_spoof)
 
     return parser

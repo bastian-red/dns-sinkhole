@@ -1,4 +1,4 @@
-from dnslib import QTYPE, RCODE, DNSRecord
+from dnslib import RCODE, DNSRecord
 
 from core import message
 from tests.helpers import query_wire, upstream_answer

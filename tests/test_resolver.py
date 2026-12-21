@@ -1,4 +1,4 @@
-from dnslib import QTYPE, RCODE, DNSRecord
+from dnslib import RCODE, DNSRecord
 
 from cache.dnscache import DNSCache
 from core.config import SinkholeConfig
@@ -62,7 +62,8 @@ def test_cache_hit_restamps_transaction_id():
 def test_allowlist_bypasses_block():
     resolver = make_resolver(
         lambda w: upstream_answer("stats.ads.example.com", "9.9.9.9"),
-        block=("*.example.com",), allow=("stats.ads.example.com",),
+        block=("*.example.com",),
+        allow=("stats.ads.example.com",),
     )
     reply = DNSRecord.parse(resolver.resolve(query_wire("stats.ads.example.com", "A")))
     assert str(reply.rr[0].rdata) == "9.9.9.9"

@@ -50,8 +50,15 @@ class SinkholeStore:
         self._conn.executescript(_SCHEMA)
         self._conn.commit()
 
-    def log_query(self, client: str, qname: str, qtype: str, action: str,
-                  rcode: str | None = None, latency_ms: float | None = None) -> None:
+    def log_query(
+        self,
+        client: str,
+        qname: str,
+        qtype: str,
+        action: str,
+        rcode: str | None = None,
+        latency_ms: float | None = None,
+    ) -> None:
         with self._lock:
             self._conn.execute(
                 "INSERT INTO queries (ts, client, qname, qtype, action, rcode, latency_ms)"

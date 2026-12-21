@@ -6,8 +6,8 @@ from offensive.spoof import forge_response, success_probability
 from offensive.tunnel import decode_names, encode_payload, send
 from tests.helpers import query_wire
 
-
 # --- guard ---
+
 
 def test_lab_targets_recognized():
     assert is_lab_target("127.0.0.1")
@@ -28,6 +28,7 @@ def test_require_lab_target_blocks_public():
 
 
 # --- tunnel encode/decode ---
+
 
 def test_tunnel_roundtrip():
     payload = b"exfiltrate THIS secret \x00\x01\x02 payload!"
@@ -51,6 +52,7 @@ def test_tunnel_send_refuses_public_target():
 
 
 # --- spoof ---
+
 
 def test_forge_response_maps_name_to_spoof_ip():
     query = query_wire("victim.example", "A")

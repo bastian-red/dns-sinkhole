@@ -50,9 +50,14 @@ class Resolver:
     ) -> None:
         self.config = config
         self.blocklist = blocklist if blocklist is not None else Blocklist.from_config(config)
-        self.cache = cache if cache is not None else (
-            DNSCache(config.cache_max, config.min_ttl, config.max_ttl)
-            if config.cache_enabled else None
+        self.cache = (
+            cache
+            if cache is not None
+            else (
+                DNSCache(config.cache_max, config.min_ttl, config.max_ttl)
+                if config.cache_enabled
+                else None
+            )
         )
         self.store = store
         self.detector = detector if detector is not None else ExfilDetector(config.detect)
@@ -74,8 +79,9 @@ class Resolver:
 
     def _default_forwarder(self, wire: bytes) -> bytes:
         if self.config.use_doh:
-            return forward_doh(wire, self.config.doh_url, self._session,
-                               self.config.upstream_timeout)
+            return forward_doh(
+                wire, self.config.doh_url, self._session, self.config.upstream_timeout
+            )
         return forward(wire, self.config.upstreams, self.config.upstream_timeout)
 
     def resolve(self, wire: bytes, client: str = "127.0.0.1") -> bytes:
@@ -87,8 +93,11 @@ class Resolver:
         alert = self.detector.observe(qname, qtype)
         if alert is not None:
             payload = {
-                "ts": time.time(), "client": client, "kind": alert.kind,
-                "domain": alert.domain, "detail": alert.detail,
+                "ts": time.time(),
+                "client": client,
+                "kind": alert.kind,
+                "domain": alert.domain,
+                "detail": alert.detail,
             }
             if self.store:
                 self.store.log_alert(client, alert.kind, alert.domain, alert.detail)
@@ -97,7 +106,8 @@ class Resolver:
         # 2. Blocklist.
         if self.blocklist.is_blocked(qname):
             response = message.build_block_response(
-                request, self.config.block_mode, self.config.block_ttl)
+                request, self.config.block_mode, self.config.block_ttl
+            )
             self._record(client, qname, qtype, "blocked", "BLOCKED", 0.0)
             return response
 
@@ -128,11 +138,26 @@ class Resolver:
         self._record(client, qname, qtype, "allowed", rcode, latency_ms)
         return response
 
-    def _record(self, client: str, qname: str, qtype: str, action: str,
-                rcode: str | None, latency_ms: float | None) -> None:
+    def _record(
+        self,
+        client: str,
+        qname: str,
+        qtype: str,
+        action: str,
+        rcode: str | None,
+        latency_ms: float | None,
+    ) -> None:
         if self.store:
             self.store.log_query(client, qname, qtype, action, rcode, latency_ms)
-        self._emit("query", {
-            "ts": time.time(), "client": client, "qname": qname, "qtype": qtype,
-            "action": action, "rcode": rcode, "latency_ms": latency_ms,
-        })
+        self._emit(
+            "query",
+            {
+                "ts": time.time(),
+                "client": client,
+                "qname": qname,
+                "qtype": qtype,
+                "action": action,
+                "rcode": rcode,
+                "latency_ms": latency_ms,
+            },
+        )

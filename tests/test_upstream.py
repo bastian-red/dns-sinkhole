@@ -4,9 +4,9 @@ import threading
 import pytest
 import responses
 
+from tests.helpers import query_wire, upstream_answer
 from upstream.doh import DNS_MESSAGE, forward_doh
 from upstream.forward import UpstreamError, forward
-from tests.helpers import query_wire, upstream_answer
 
 
 class UDPEcho:
@@ -65,8 +65,11 @@ def test_forward_raises_when_all_fail():
 def test_doh_posts_and_returns_wire():
     canned = upstream_answer("example.com", "1.1.1.1")
     responses.add(
-        responses.POST, "https://doh.test/dns-query",
-        body=canned, content_type=DNS_MESSAGE, status=200,
+        responses.POST,
+        "https://doh.test/dns-query",
+        body=canned,
+        content_type=DNS_MESSAGE,
+        status=200,
     )
     out = forward_doh(query_wire("example.com"), "https://doh.test/dns-query")
     assert out == canned
@@ -81,7 +84,12 @@ def test_doh_http_error_raises_upstream_error():
 
 @responses.activate
 def test_doh_wrong_content_type_raises():
-    responses.add(responses.POST, "https://doh.test/dns-query",
-                  body=b"nope", content_type="text/html", status=200)
+    responses.add(
+        responses.POST,
+        "https://doh.test/dns-query",
+        body=b"nope",
+        content_type="text/html",
+        status=200,
+    )
     with pytest.raises(UpstreamError):
         forward_doh(query_wire("example.com"), "https://doh.test/dns-query")

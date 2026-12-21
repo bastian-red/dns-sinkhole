@@ -22,7 +22,6 @@ import threading
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from flask import Flask, jsonify, render_template
-
 from flask_socketio import SocketIO
 
 from core.config import SinkholeConfig
@@ -125,8 +124,10 @@ def main() -> None:
     extra = run_kwargs(host)  # validate the bind before starting the sinkhole
     _runner.start()
     socketio.start_background_task(_emitter)
-    print(f"Dashboard on http://{host}:{port}  (sinkhole on "
-          f"{_runner.config.host}:{_runner.config.port})")
+    print(
+        f"Dashboard on http://{host}:{port}  (sinkhole on "
+        f"{_runner.config.host}:{_runner.config.port})"
+    )
     socketio.run(app, host=host, port=port, **extra)
 
 

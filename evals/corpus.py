@@ -16,15 +16,40 @@ import random
 from dataclasses import dataclass
 
 BENIGN_DOMAINS = [
-    "google.com", "github.com", "cloudflare.com", "wikipedia.org", "amazon.com",
-    "microsoft.com", "apple.com", "netflix.com", "protonmail.com", "debian.org",
-    "python.org", "mozilla.org", "stackoverflow.com", "reddit.com", "nytimes.com",
+    "google.com",
+    "github.com",
+    "cloudflare.com",
+    "wikipedia.org",
+    "amazon.com",
+    "microsoft.com",
+    "apple.com",
+    "netflix.com",
+    "protonmail.com",
+    "debian.org",
+    "python.org",
+    "mozilla.org",
+    "stackoverflow.com",
+    "reddit.com",
+    "nytimes.com",
 ]
-BENIGN_SUBS = ["www", "api", "cdn", "mail", "static", "img", "app", "m",
-               "assets", "login", "auth", "media", "edge", "gateway"]
+BENIGN_SUBS = [
+    "www",
+    "api",
+    "cdn",
+    "mail",
+    "static",
+    "img",
+    "app",
+    "m",
+    "assets",
+    "login",
+    "auth",
+    "media",
+    "edge",
+    "gateway",
+]
 BENIGN_QTYPES = (["A"] * 60) + (["AAAA"] * 20) + (["MX"] * 8) + (["TXT"] * 7) + (["CNAME"] * 5)
-TUNNEL_DOMAINS = ["c2.exfil.example", "data.tun.example", "beacon.leak.example",
-                  "x.covert.example"]
+TUNNEL_DOMAINS = ["c2.exfil.example", "data.tun.example", "beacon.leak.example", "x.covert.example"]
 
 
 @dataclass
@@ -43,8 +68,9 @@ def _encoded_label(rng: random.Random, nbytes: int, cap: int) -> str:
     return base64.b32encode(raw).decode().rstrip("=").lower()[:cap]
 
 
-def generate(seed: int = 1337, benign: int = 400, tunnels: int = 4,
-             per_tunnel: int = 40) -> list[Sample]:
+def generate(
+    seed: int = 1337, benign: int = 400, tunnels: int = 4, per_tunnel: int = 40
+) -> list[Sample]:
     rng = random.Random(seed)
     samples: list[Sample] = []
 
