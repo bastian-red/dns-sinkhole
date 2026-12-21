@@ -1,10 +1,10 @@
 -r requirements.txt
 # Test suite.
-pytest==9.1.1
+pytest==9.2.0
 # Mock HTTP for the DoH and blocklist-updater tests.
-responses==0.26.1
+responses==0.26.3
 # Only needed to regenerate the dashboard screenshots in assets/ (samples/shoot).
-playwright==1.61.0
+playwright==1.66.0
 # Lint and type checks (CI runs them too).
 ruff==0.17.8
 mypy==2.5.0
