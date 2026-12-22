@@ -148,6 +148,18 @@ python samples/demo_run.py
 Starts the resolver, blocks an ad domain, shows a cache hit beating an upstream
 lookup, fires the tunneling client, and prints the resulting stats and alert.
 
+### Docker
+
+```bash
+docker compose up --build        # dashboard on http://127.0.0.1:5000
+dig @127.0.0.1 -p 5300 doubleclick.net
+```
+
+The resolver and the dashboard run in one unprivileged container with every capability
+dropped. Both ports are published on loopback only: an open resolver on a public address is
+a DNS amplification tool, so think before changing that in `compose.yaml`. The host port is 5300
+because mDNS usually holds 5353 on a desktop. The query log lives in a named volume.
+
 ## Serving real clients on port 53
 
 Port 53 needs privileges. The clean way is to run the sinkhole unprivileged on
